@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مهامي المفتوحة</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; }
+  .card { background: #1e293b; border-radius: 16px; padding: 2rem; width: 100%; max-width: 520px; box-shadow: 0 10px 30px rgba(0,0,0,.4); height: fit-content; }
+  h1 { font-size: 1.6rem; margin-bottom: .4rem; }
+  .sub { color: #94a3b8; margin-bottom: 1.5rem; font-size: .95rem; }
+  ul { list-style: none; }
+  li { display: flex; align-items: center; gap: .8rem; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 1rem; margin-bottom: .8rem; cursor: pointer; transition: border-color .2s; }
+  li:hover { border-color: #38bdf8; }
+  li.done { opacity: .55; }
+  li.done .label { text-decoration: line-through; }
+  input[type="checkbox"] { width: 22px; height: 22px; accent-color: #38bdf8; cursor: pointer; flex-shrink: 0; }
+  .label { font-size: 1.1rem; }
+  .progress { margin-top: 1.2rem; color: #94a3b8; font-size: .95rem; text-align: center; }
+  .bar { height: 8px; background: #334155; border-radius: 999px; margin-top: .5rem; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: #38bdf8; border-radius: 999px; transition: width .3s; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>مهامي المفتوحة</h1>
+    <p class="sub">تذكير يومي كل صباح حتى تأكيد الإنجاز</p>
+    <ul id="tasks"></ul>
+    <div class="progress"><span id="count"></span><div class="bar"><div id="fill"></div></div></div>
+  </div>
+<script>
+  const tasks = [
+    "أكلم عمار",
+    "أسوي السيارة المازدا",
+    "أخلص سكان للخرايط حقت بابا",
+    "أشتري لمبتين لبيت مديحة"
+  ];
+  const list = document.getElementById("tasks");
+  const saved = JSON.parse(localStorage.getItem("doneTasks") || "[]");
+  tasks.forEach((text, i) => {
+    const li = document.createElement("li");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = saved.includes(i);
+    const span = document.createElement("span");
+    span.className = "label";
+    span.textContent = text;
+    li.append(box, span);
+    li.classList.toggle("done", box.checked);
+    li.addEventListener("click", (e) => {
+      if (e.target !== box) box.checked = !box.checked;
+      li.classList.toggle("done", box.checked);
+      const done = [...list.querySelectorAll("input")].map((b, j) => b.checked ? j : -1).filter(j => j >= 0);
+      localStorage.setItem("doneTasks", JSON.stringify(done));
+      render();
+    });
+    list.appendChild(li);
+  });
+  function render() {
+    const boxes = [...list.querySelectorAll("input")];
+    const done = boxes.filter(b => b.checked).length;
+    document.getElementById("count").textContent = `أنجزت ${done} من ${boxes.length}`;
+    document.getElementById("fill").style.width = (done / boxes.length * 100) + "%";
+  }
+  render();
+</script>
+</body>
+</html>
